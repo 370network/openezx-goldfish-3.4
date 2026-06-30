@@ -1193,6 +1193,7 @@ static int wm9081_set_sysclk(struct snd_soc_codec *codec, int clk_id,
 	return 0;
 }
 
+/* FIXME: Needs to handle slot_width */
 static int wm9081_set_tdm_slot(struct snd_soc_dai *dai,
 	unsigned int tx_mask, unsigned int rx_mask, int slots, int slot_width)
 {

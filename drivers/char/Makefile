@@ -49,6 +49,9 @@ obj-$(CONFIG_NSC_GPIO)		+= nsc_gpio.o
 obj-$(CONFIG_GPIO_TB0219)	+= tb0219.o
 obj-$(CONFIG_TELCLOCK)		+= tlclk.o
 obj-$(CONFIG_GOLDFISH_TTY)	+= goldfish_tty.o
+obj-$(CONFIG_MOTO_USB_IPC) += moto-usb-ipc.o
+obj-$(CONFIG_MOTO_USB_IPC) += ezx-bp.o
+obj-$(CONFIG_TS0710_MUX) += ts0710_mux.o
 
 obj-$(CONFIG_MWAVE)		+= mwave/
 obj-$(CONFIG_AGP)		+= agp/

@@ -339,7 +339,6 @@ void __init pxa25x_map_io(void)
 }
 
 static struct platform_device *pxa25x_devices[] __initdata = {
-	&pxa25x_device_udc,
 	&pxa_device_pmu,
 	&pxa_device_i2s,
 	&sa1100_device_rtc,

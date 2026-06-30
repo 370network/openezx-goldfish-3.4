@@ -190,6 +190,12 @@ config BATTERY_MAX17042
 	  multi-function devices that include fuel gauages that are compatible
 	  with MAX17042.
 
+config BATTERY_PCAP
+	tristate "Motorola EZX battery controller (PCAP)"
+	depends on PXA_EZX && EZX_PCAP
+	help
+	  Say Y to enable support for the PCAP battery controller on Motorola EZX phones
+
 config BATTERY_Z2
 	tristate "Z2 battery driver"
 	depends on I2C && MACH_ZIPIT2

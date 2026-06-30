@@ -21,6 +21,7 @@ struct pxamci_platform_data {
 	bool gpio_power_invert;			/* gpio power is inverted */
 };
 
+extern void pxa_set_mci_parent(struct device *parent_dev);
 extern void pxa_set_mci_info(struct pxamci_platform_data *info);
 extern void pxa3xx_set_mci2_info(struct pxamci_platform_data *info);
 extern void pxa3xx_set_mci3_info(struct pxamci_platform_data *info);

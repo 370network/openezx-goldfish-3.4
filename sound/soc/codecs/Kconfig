@@ -42,6 +42,7 @@ config SND_SOC_ALL_CODECS
 	select SND_SOC_MAX9850 if I2C
 	select SND_SOC_MAX9768 if I2C
 	select SND_SOC_MAX9877 if I2C
+	select SND_SOC_PCAP2 if EZX_PCAP
 	select SND_SOC_PCM3008
 	select SND_SOC_RT5631 if I2C
 	select SND_SOC_SGTL5000 if I2C
@@ -225,6 +226,11 @@ config SND_SOC_MAX98095
 
 config SND_SOC_MAX9850
 	tristate
+
+config SND_SOC_PCAP2
+	tristate
+	select SND_JACK if INPUT=y || INPUT=SND
+	depends on EZX_PCAP
 
 config SND_SOC_PCM3008
        tristate

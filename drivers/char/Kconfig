@@ -608,6 +608,21 @@ config GOLDFISH_TTY
 
 source "drivers/s390/char/Kconfig"
 
+config TS0710_MUX
+       tristate "GSM TS 07.10 Multiplex driver"
+       help
+         This implements the GSM 07.10 multiplex.
+
+config MOTO_USB_IPC
+       tristate "Motorola USB-IPC"
+       help
+         This adds support for USB-IPC, as found in Motorola smartphones.
+         This is used for instance with Neptune LTE BP in EZX Platform.
+
+         To compile this driver as a module, choose M here: the
+         module will be called moto-usb-ipc.
+
+
 config RAMOOPS
 	tristate "Log panic/oops to a RAM buffer"
 	depends on HAS_IOMEM
