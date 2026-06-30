@@ -220,13 +220,22 @@ add_children(struct eoc_chip *eoc)
 		return PTR_ERR(charger);
 
 	static struct regulator_consumer_supply charge_consumer_c[] = {
-		[0] = REGULATOR_SUPPLY("ac_draw", "eoc_charger"), //eoc_charger
-		[1] = REGULATOR_SUPPLY("vbus_draw", "eoc-vbus"), //eoc-vbus
+		[0] = {
+			.supply = "ac_draw",
+		},
+		[1] = {
+			.supply = "vbus_draw",
+		},
 	};
 
-	static struct regulator_consumer_supply charge_consumer_v =
-			REGULATOR_SUPPLY("ac_voltage", "eoc_charger"); //eoc_charger
+	static struct regulator_consumer_supply charge_consumer_v = {
+		.supply = "ac_voltage",
+	};
 
+
+	//charge_consumer_c[0].dev = charger;
+	//charge_consumer_c[1].dev = &eoc_vbus.dev;
+	//charge_consumer_v.dev = charger;
 
 	struct regulator_init_data charge_data = {
 		.num_consumer_supplies = 2,

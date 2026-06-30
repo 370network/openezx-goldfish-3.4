@@ -1636,8 +1636,7 @@ static struct platform_device a1200_gpio_keys = {
 static struct i2c_board_info __initdata a1200_i2c_board_info[] = {
 	{
 		I2C_BOARD_INFO("radio-tea5764", 0x10),
-	},
-	{
+	}, {
 		I2C_BOARD_INFO("ezx-eoc", 0x17),
 		.platform_data = &eoc_platform_data,
 	},

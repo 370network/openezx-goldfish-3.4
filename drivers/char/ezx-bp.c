@@ -25,6 +25,7 @@
 #include <mach/ohci.h>
 #include <mach/ezx-bp.h>
 
+#define IOMEM(x) ((void __iomem *)(x))
 #define BP_RDY_TIMEOUT		0x000c0000
 
 #if 1
