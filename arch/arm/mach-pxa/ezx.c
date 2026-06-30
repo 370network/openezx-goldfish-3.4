@@ -810,7 +810,7 @@ static struct pxa2xx_spi_master ezx_spi_masterinfo = {
 /* voltage regulators */
 /* VAUX2: MMC on E680, E6, E2 */
 static struct regulator_consumer_supply pcap_regulator_VAUX2_consumers[] = {
-	{ .dev_name = "pxa_mci_supply", .supply = "vmmc", },
+	{ .dev_name = "pxa2xx-mci.0", .supply = "vmmc", },
 };
 
 static struct regulator_init_data pcap_regulator_VAUX2_data = {
@@ -826,7 +826,7 @@ static struct regulator_init_data pcap_regulator_VAUX2_data = {
 
 /* VAUX3: MMC on A780, A1200, A910 */
 static struct regulator_consumer_supply pcap_regulator_VAUX3_consumers[] = {
-	{ .dev_name = "pxa_mci_supply", .supply = "vmmc", },
+	{ .dev_name = "pxa2xx-mci.0", .supply = "vmmc", },
 };
 
 static struct regulator_init_data pcap_regulator_VAUX3_data = {
@@ -1636,7 +1636,8 @@ static struct platform_device a1200_gpio_keys = {
 static struct i2c_board_info __initdata a1200_i2c_board_info[] = {
 	{
 		I2C_BOARD_INFO("radio-tea5764", 0x10),
-	}, {
+	},
+	{
 		I2C_BOARD_INFO("ezx-eoc", 0x17),
 		.platform_data = &eoc_platform_data,
 	},
