@@ -684,7 +684,7 @@ static int pcap2_codec_init(struct snd_soc_codec *codec)
 	/* power on device */
 	pcap2_set_bias_level(codec, SND_SOC_BIAS_STANDBY);
 
-	snd_soc_add_controls(codec, pcap2_codec_snd_controls,
+	snd_soc_add_codec_controls(codec, pcap2_codec_snd_controls,
 			ARRAY_SIZE(pcap2_codec_snd_controls));
 	pcap2_codec_add_widgets(codec);
 

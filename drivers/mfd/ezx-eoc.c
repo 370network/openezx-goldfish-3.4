@@ -233,10 +233,6 @@ add_children(struct eoc_chip *eoc)
 	};
 
 
-	charge_consumer_c[0].dev = charger;
-	charge_consumer_c[1].dev = &eoc_vbus.dev;
-	charge_consumer_v.dev = charger;
-
 	struct regulator_init_data charge_data = {
 		.num_consumer_supplies = 2,
 		.consumer_supplies = charge_consumer_c,

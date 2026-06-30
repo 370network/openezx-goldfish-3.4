@@ -3405,18 +3405,6 @@ static int tcp_is_local(struct net *net, __be32 addr) {
 	return is_local;
 }
 
-#if defined(CONFIG_IPV6) || defined(CONFIG_IPV6_MODULE)
-static int tcp_is_local6(struct net *net, struct in6_addr *addr) {
-	struct rt6_info *rt6 = rt6_lookup(net, addr, addr, 0, 0);
-	int is_local;
-	if (rt6 == NULL)
-		return 0;
-
-	is_local = rt6->dst.dev && (rt6->dst.dev->flags & IFF_LOOPBACK);
-	dst_release(&rt6->dst);
-	return is_local;
-}
-#endif
 
 /*
  * tcp_nuke_addr - destroy all sockets on the given local address
@@ -3429,15 +3417,8 @@ int tcp_nuke_addr(struct net *net, struct sockaddr *addr)
 	unsigned int bucket;
 
 	struct in_addr *in;
-#if defined(CONFIG_IPV6) || defined(CONFIG_IPV6_MODULE)
-	struct in6_addr *in6;
-#endif
 	if (family == AF_INET) {
 		in = &((struct sockaddr_in *)addr)->sin_addr;
-#if defined(CONFIG_IPV6) || defined(CONFIG_IPV6_MODULE)
-	} else if (family == AF_INET6) {
-		in6 = &((struct sockaddr_in6 *)addr)->sin6_addr;
-#endif
 	} else {
 		return -EAFNOSUPPORT;
 	}
@@ -3468,22 +3449,6 @@ restart:
 					continue;
 			}
 
-#if defined(CONFIG_IPV6) || defined(CONFIG_IPV6_MODULE)
-			if (family == AF_INET6) {
-				struct in6_addr *s6;
-				if (!inet->pinet6)
-					continue;
-
-				s6 = &inet->pinet6->rcv_saddr;
-				if (ipv6_addr_type(s6) == IPV6_ADDR_MAPPED)
-					continue;
-
-				if (!ipv6_addr_equal(in6, s6) &&
-				    !(ipv6_addr_equal(in6, &in6addr_any) &&
-				      !tcp_is_local6(net, s6)))
-				continue;
-			}
-#endif
 
 			sock_hold(sk);
 			spin_unlock_bh(lock);

@@ -140,8 +140,8 @@ static struct resource ezx_usb20_resources[] = {
 		.flags      = IORESOURCE_MEM,
 	},
 	[1] = {
-		.start      = IRQ_GPIO(19),
-		.end        = IRQ_GPIO(19),
+		.start      = PXA_GPIO_TO_IRQ(19),
+		.end        = PXA_GPIO_TO_IRQ(19),
 		.flags      = IORESOURCE_IRQ,
 	},
 };
@@ -810,7 +810,7 @@ static struct pxa2xx_spi_master ezx_spi_masterinfo = {
 /* voltage regulators */
 /* VAUX2: MMC on E680, E6, E2 */
 static struct regulator_consumer_supply pcap_regulator_VAUX2_consumers[] = {
-	{ .dev = &pxa_device_mci.dev, .supply = "vmmc", },
+	{ .dev_name = "pxa_mci_supply", .supply = "vmmc", },
 };
 
 static struct regulator_init_data pcap_regulator_VAUX2_data = {
@@ -826,7 +826,7 @@ static struct regulator_init_data pcap_regulator_VAUX2_data = {
 
 /* VAUX3: MMC on A780, A1200, A910 */
 static struct regulator_consumer_supply pcap_regulator_VAUX3_consumers[] = {
-	{ .dev = &pxa_device_mci.dev, .supply = "vmmc", },
+	{ .dev_name = "pxa_mci_supply", .supply = "vmmc", },
 };
 
 static struct regulator_init_data pcap_regulator_VAUX3_data = {
@@ -1045,14 +1045,10 @@ static inline void ezx_check_bp_need_reset(void)
 
 static void ezx_restart(char mode, const char *cmd)
 {
-	ezx_check_bp_need_reset();
-	arm_machine_restart(mode, cmd);
 }
 
 static void ezx_poweroff(void)
 {
-	ezx_check_bp_need_reset();
-	arm_machine_restart('g', NULL);
 }
 
 /* MTD partitions on NOR flash */
@@ -1204,7 +1200,7 @@ static struct pcap_platform_data a780_pcap_platform_data = {
 static struct spi_board_info a780_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -1349,8 +1345,6 @@ static void __init a780_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);
@@ -1458,7 +1452,7 @@ static struct pcap_platform_data e680_pcap_platform_data = {
 static struct spi_board_info e680_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -1515,8 +1509,6 @@ static void __init e680_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);
@@ -1606,7 +1598,7 @@ static struct pcap_platform_data a1200_pcap_platform_data = {
 static struct spi_board_info a1200_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -1670,8 +1662,6 @@ static void __init a1200_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);
@@ -1817,7 +1807,7 @@ static struct mmc_spi_platform_data a910_mci_platform_data = {
 static struct spi_board_info a910_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -2022,8 +2012,6 @@ static void __init a910_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);
@@ -2115,7 +2103,7 @@ static struct pcap_platform_data e6_pcap_platform_data = {
 static struct spi_board_info e6_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -2180,8 +2168,6 @@ static void __init e6_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);
@@ -2271,7 +2257,7 @@ static struct pcap_platform_data e2_pcap_platform_data = {
 static struct spi_board_info e2_spi_boardinfo[] __initdata = {
 	{
 		.modalias        = "ezx-pcap",
-		.irq    	 = gpio_to_irq(GPIO1_PCAP_IRQ),
+		.irq    	 = PXA_GPIO_TO_IRQ(GPIO1_PCAP_IRQ),
 		.bus_num         = 1,
 		.chip_select     = 0,
 		.max_speed_hz    = 13000000,
@@ -2310,8 +2296,6 @@ static void __init e2_init(void)
 	pxa_set_btuart_info(NULL);
 	pxa_set_stuart_info(NULL);
 
-	pm_power_off = ezx_poweroff;
-	arm_pm_restart = ezx_restart;
 	init_gpio_reset(GPIO4_PCAP_WDI, 1, 1);
 
 	pxa_set_i2c_info(NULL);

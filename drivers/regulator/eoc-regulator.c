@@ -146,7 +146,7 @@ static int eoc_reg_probe(struct platform_device *pdev)
 		return -EINVAL;
 
 	rdev = regulator_register(&eoc_regulator_descs[pdev->id],
-			&pdev->dev, initdata, eoc
+                	&pdev->dev, initdata, eoc, NULL
 	);
 
 	if (IS_ERR(rdev)) {

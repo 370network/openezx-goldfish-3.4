@@ -32,7 +32,7 @@
  * Needs to be loaded before the UDC driver that will use it.
  */
 struct eoc_vbus_data {
-	struct otg_transceiver otg;
+	struct usb_phy otg;
 	struct device          *dev;
 	struct regulator       *vbus_draw;
 	int			vbus_draw_enabled;
@@ -82,13 +82,16 @@ static void eoc_vbus_work(struct work_struct *work)
 {
 	struct eoc_vbus_data *eoc_vbus =
 		container_of(work, struct eoc_vbus_data, work);
-	if (!eoc_vbus->otg.gadget)
+
+	struct usb_otg *otg = eoc_vbus->otg.otg;
+
+	if (!otg->gadget)
 		return;
 
 	if (is_vbus_powered(eoc_vbus->eoc)) {
 		eoc_vbus->otg.state = OTG_STATE_B_PERIPHERAL;
 		eoc_switch_mode(eoc_vbus->eoc, EOC_MODE_USB_CLIENT);
-		usb_gadget_vbus_connect(eoc_vbus->otg.gadget);
+		usb_gadget_vbus_connect(otg->gadget);
 		printk(KERN_DEBUG "vbus connected\n");
 		/* drawing a "unit load" is *always* OK, except for OTG */
 		set_vbus_draw(eoc_vbus, 100);
@@ -98,7 +101,7 @@ static void eoc_vbus_work(struct work_struct *work)
 		eoc_switch_mode(eoc_vbus->eoc, EOC_MODE_NONE);
 		set_vbus_draw(eoc_vbus, 0);
 		printk(KERN_DEBUG "vbus disconnected\n");
-		usb_gadget_vbus_disconnect(eoc_vbus->otg.gadget);
+		usb_gadget_vbus_disconnect(otg->gadget);
 		eoc_vbus->otg.state = OTG_STATE_B_IDLE;
 	}
 }
@@ -109,7 +112,9 @@ static irqreturn_t eoc_vbus_irq(int irq, void *data)
 	struct platform_device *pdev = data;
 	struct eoc_vbus_data *eoc_vbus = platform_get_drvdata(pdev);
 
-	if (eoc_vbus->otg.gadget)
+	struct usb_otg *otg = eoc_vbus->otg.otg;
+
+	if (otg->gadget)
 		schedule_work(&eoc_vbus->work);
 
 	return IRQ_HANDLED;
@@ -118,12 +123,14 @@ static irqreturn_t eoc_vbus_irq(int irq, void *data)
 /* OTG transceiver interface */
 
 /* bind/unbind the peripheral controller */
-static int eoc_vbus_set_peripheral(struct otg_transceiver *otg,
+static int eoc_vbus_set_peripheral(struct usb_phy *otg,
 				struct usb_gadget *gadget)
 {
 	struct eoc_vbus_data *eoc_vbus;
 	struct platform_device *pdev;
 	int irq;
+
+	struct usb_otg *otg_ = otg->otg;
 
 	eoc_vbus = container_of(otg, struct eoc_vbus_data, otg);
 	pdev = to_platform_device(eoc_vbus->dev);
@@ -131,28 +138,28 @@ static int eoc_vbus_set_peripheral(struct otg_transceiver *otg,
 
 	if (!gadget) {
 		dev_dbg(&pdev->dev, "unregistering gadget '%s'\n",
-			otg->gadget->name);
+			otg_->gadget->name);
 
 		set_vbus_draw(eoc_vbus, 0);
 
-		usb_gadget_vbus_disconnect(otg->gadget);
-		otg->state = OTG_STATE_UNDEFINED;
+		usb_gadget_vbus_disconnect(otg_->gadget);
+		otg_->phy->state = OTG_STATE_UNDEFINED;
 
-		otg->gadget = NULL;
+		otg_->gadget = NULL;
 		return 0;
 	}
 
-	otg->gadget = gadget;
+	otg_->gadget = gadget;
 	dev_dbg(&pdev->dev, "registered gadget '%s'\n", gadget->name);
 #ifndef CONFIG_USB_GADGET_PXA27X
-	if (eoc_vbus->otg.gadget)
+	if (eoc_vbus->otg.otg->gadget)
 		schedule_work(&eoc_vbus->work);
 #endif
 	return 0;
 }
 
 /* effective for B devices, ignored for A-peripheral */
-static int eoc_vbus_set_power(struct otg_transceiver *otg, unsigned mA)
+static int eoc_vbus_set_power(struct usb_phy *otg, unsigned mA)
 {
 	struct eoc_vbus_data *eoc_vbus;
 
@@ -164,7 +171,7 @@ static int eoc_vbus_set_power(struct otg_transceiver *otg, unsigned mA)
 }
 
 /* for non-OTG B devices: set/clear transceiver suspend mode */
-static int eoc_vbus_set_suspend(struct otg_transceiver *otg, int suspend)
+static int eoc_vbus_set_suspend(struct usb_phy *otg, int suspend)
 {
 	struct eoc_vbus_data *eoc_vbus;
 
@@ -195,7 +202,7 @@ static int __init eoc_vbus_probe(struct platform_device *pdev)
 	eoc_vbus->dev = &pdev->dev;
 	eoc_vbus->otg.label = "eoc-vbus";
 	eoc_vbus->otg.state = OTG_STATE_UNDEFINED;
-	eoc_vbus->otg.set_peripheral = eoc_vbus_set_peripheral;
+	eoc_vbus->otg.otg->set_peripheral = eoc_vbus_set_peripheral;
 	eoc_vbus->otg.set_power = eoc_vbus_set_power;
 	eoc_vbus->otg.set_suspend = eoc_vbus_set_suspend;
 
@@ -212,7 +219,7 @@ static int __init eoc_vbus_probe(struct platform_device *pdev)
 	INIT_WORK(&eoc_vbus->work, eoc_vbus_work);
 
 	/* only active when a gadget is registered */
-	err = otg_set_transceiver(&eoc_vbus->otg);
+	err = usb_set_transceiver(&eoc_vbus->otg);
 	if (err) {
 		dev_err(&pdev->dev, "can't register transceiver, err: %d\n",
 			err);
@@ -239,7 +246,7 @@ static int __exit eoc_vbus_remove(struct platform_device *pdev)
 	struct eoc_vbus_data *eoc_vbus = platform_get_drvdata(pdev);
 	regulator_put(eoc_vbus->vbus_draw);
 
-	otg_set_transceiver(NULL);
+	usb_set_transceiver(NULL);
 
 	free_irq(eoc_to_irq(eoc_vbus->eoc, EOC_IRQ_VBUS), &pdev->dev);
 	platform_set_drvdata(pdev, NULL);

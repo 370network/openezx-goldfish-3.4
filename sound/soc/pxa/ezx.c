@@ -22,6 +22,8 @@
 #include <asm/mach-types.h>
 #include <mach/hardware.h>
 #include <mach/pxa27x.h>
+
+#define IOMEM(x) ((void __iomem *)(x))
 #include <mach/pxa2xx-regs.h>
 
 #include <linux/mfd/ezx-pcap.h>
@@ -113,10 +115,10 @@ static int bp_hw_free(struct snd_pcm_substream *substream)
 	struct snd_soc_codec *codec = rtd->codec;
 	struct snd_soc_dapm_context *dapm = &codec->dapm;
 
-	snd_soc_dapm_stream_event(rtd, "MONO_DAC capture",
+	snd_soc_dapm_stream_event(rtd, "MONO_DAC capture", codec,
 		SND_SOC_DAPM_STREAM_STOP);
 
-	snd_soc_dapm_stream_event(rtd, "MONO_DAC playback",
+	snd_soc_dapm_stream_event(rtd, "MONO_DAC playback", codec, 
 		SND_SOC_DAPM_STREAM_STOP);
 
 	snd_soc_dapm_disable_pin(dapm, "Input Mixer");
@@ -153,10 +155,10 @@ static int bp_hw_params(struct snd_pcm_substream *substream,
 	ret = snd_soc_dai_set_sysclk(codec_dai, PCAP2_CLK_BP,
 					13000000, SND_SOC_CLOCK_IN);
 
-	snd_soc_dapm_stream_event(rtd, "MONO_DAC capture",
+	snd_soc_dapm_stream_event(rtd, "MONO_DAC capture", codec,
 		SND_SOC_DAPM_STREAM_START);
 
-	snd_soc_dapm_stream_event(rtd, "MONO_DAC playback",
+	snd_soc_dapm_stream_event(rtd, "MONO_DAC playback", codec,
 		SND_SOC_DAPM_STREAM_START);
 
 	snd_soc_dapm_sync(&codec->dapm);
